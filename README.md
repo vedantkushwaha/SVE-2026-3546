@@ -1,13 +1,13 @@
 # SVE-2026-3546 - Unsigned code loading for S-LK
 
-This PoC uses it to fuse Secure Boot KEY2 and flash re-signed bootloader files on s5e8825 and s5e9925.
+This PoC uses it to fuse Secure Boot KEY2 and flash re-signed bootloader files on s5e8825, s5e8835 and s5e9925.
 
 ## Exynos SoCs where it is possible to easily fuse KEY2 with this SVE:
 
 - s5e8365
 - s5e8535
 - s5e8825 (Implemented in this repo)
-- s5e8835
+- s5e8835 (Implemented in this repo — profile + tooling; see [A356E.md](A356E.md) for the flash/fuse status)
 - s5e8845
 - s5e8855
 - s5e9830
@@ -84,6 +84,25 @@ loader/bundle.bin
 ```sh
 ./flash_and_fuse.py --soc s5e9925
 ```
+
+## Galaxy A35 5G (SM-A356E, s5e8835)
+
+Everything above accepts `--soc s5e8835`. On Windows, `cmd.bat` runs the
+whole chain (probe → resign → build → flash/fuse KEY2):
+
+```bat
+cmd.bat probe    :: static preflight of s5e8835.json against your BL (safe)
+cmd.bat resign   :: re-sign BL + PIT
+cmd.bat build    :: resolve offsets + build loader
+cmd.bat flash    :: flash bundle + burn KEY2 (irreversible)
+cmd.bat          :: all four in order
+```
+
+`probe_profile.py` validates every profile boundary against your stock
+`BL.tar.md5` before anything is signed. Read
+[A356E.md](A356E.md) first — the resign step is ready, while the
+flash/fuse step is still blocked on this SoC by unported resolver rows
+and a missing write primitive in its LK.
 
 ## Disclaimer
 

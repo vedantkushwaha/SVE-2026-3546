@@ -67,7 +67,7 @@ enum Command {
 fn usage(program: &OsString) -> String {
     let program = PathBuf::from(program);
     format!(
-        "usage:\n  {0} --soc {{s5e8825,s5e9925}} AP CP CSC --bl BL_RESIGNED [options]\n  {0} --soc {{s5e8825,s5e9925}} update-ap --base AP_RESIGNED.tar.md5 [--bl BL_RESIGNED] [--image NAME=PATH]... [--logical NAME=PATH]... [--incremental] [-o OUTPUT]\n  {0} --soc {{s5e8825,s5e9925}} sign-image --from AP_RESIGNED.tar.md5 --name NAME INPUT OUTPUT\n  {0} --soc {{s5e8825,s5e9925}} build-vbmeta --from AP_RESIGNED.tar.md5 --image NAME=PATH... -o DIR\n\noptions: [--aosp-zip PATH] [--bl-output OUT] [--image NAME=PATH]... [--logical NAME=PATH]... [--super PATH] [-o AP_RESIGNED.tar.md5] [--root DIR] [--force]",
+        "usage:\n  {0} --soc {{s5e8825,s5e8835,s5e9925}} AP CP CSC --bl BL_RESIGNED [options]\n  {0} --soc {{s5e8825,s5e8835,s5e9925}} update-ap --base AP_RESIGNED.tar.md5 [--bl BL_RESIGNED] [--image NAME=PATH]... [--logical NAME=PATH]... [--incremental] [-o OUTPUT]\n  {0} --soc {{s5e8825,s5e8835,s5e9925}} sign-image --from AP_RESIGNED.tar.md5 --name NAME INPUT OUTPUT\n  {0} --soc {{s5e8825,s5e8835,s5e9925}} build-vbmeta --from AP_RESIGNED.tar.md5 --image NAME=PATH... -o DIR\n\noptions: [--aosp-zip PATH] [--bl-output OUT] [--image NAME=PATH]... [--logical NAME=PATH]... [--super PATH] [-o AP_RESIGNED.tar.md5] [--root DIR] [--force]",
         program.display()
     )
 }
