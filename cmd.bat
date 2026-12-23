@@ -13,6 +13,7 @@ rem                (flash_and_fuse.py)  ** IRREVERSIBLE - ANSWER Y **
 rem
 rem  Usage:
 rem    cmd.bat              - full run: probe, resign, build, flash
+rem    cmd.bat pit          - inspect device.pit only (no BL needed)
 rem    cmd.bat probe        - preflight only (safe, no writes)
 rem    cmd.bat resign       - resign BL + PIT only
 rem    cmd.bat build        - resolve offsets + build loader
@@ -41,12 +42,13 @@ if errorlevel 1 (
 set "MODE=%~1"
 if "%MODE%"=="" set "MODE=all"
 
+if /i "%MODE%"=="pit" goto :pit
 if /i "%MODE%"=="probe" goto :probe
 if /i "%MODE%"=="resign" goto :resign
 if /i "%MODE%"=="build" goto :build
 if /i "%MODE%"=="flash" goto :flash
 if /i "%MODE%"=="all" goto :all
-echo usage: %~nx0 [all ^| probe ^| resign ^| build ^| flash]
+echo usage: %~nx0 [all ^| pit ^| probe ^| resign ^| build ^| flash]
 exit /b 2
 
 :all
@@ -56,6 +58,21 @@ call :build || exit /b 1
 call :flash || exit /b 1
 echo.
 echo [DONE] resign + KEY2 flash chain finished for %SOC%.
+exit /b 0
+
+rem -------------------------------------------------------------- pit check
+:pit
+echo.
+echo === PIT check: %PIT% (%SOC%) ===
+if not exist "%PIT%" (
+    echo [FAIL] %PIT% not found next to %~nx0
+    exit /b 1
+)
+python pit_info.py --soc %SOC% "%PIT%"
+if errorlevel 1 (
+    echo [FAIL] PIT check reported failures - see above
+    exit /b 1
+)
 exit /b 0
 
 rem --------------------------------------------------------------- preflight

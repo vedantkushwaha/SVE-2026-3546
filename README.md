@@ -88,19 +88,21 @@ loader/bundle.bin
 ## Galaxy A35 5G (SM-A356E, s5e8835)
 
 Everything above accepts `--soc s5e8835`. On Windows, `cmd.bat` runs the
-whole chain (probe → resign → build → flash/fuse KEY2):
+whole chain (pit → probe → resign → build → flash/fuse KEY2):
 
 ```bat
+cmd.bat pit      :: inspect device.pit on its own (no BL needed)
 cmd.bat probe    :: static preflight of s5e8835.json against your BL (safe)
 cmd.bat resign   :: re-sign BL + PIT
 cmd.bat build    :: resolve offsets + build loader
 cmd.bat flash    :: flash bundle + burn KEY2 (irreversible)
-cmd.bat          :: all four in order
+cmd.bat          :: all of the above in order
 ```
 
-`probe_profile.py` validates every profile boundary against your stock
-`BL.tar.md5` before anything is signed. Read
-[A356E.md](A356E.md) first — the resign step is ready, while the
+`pit_info.py` checks a PIT's magic, signed identity record and partition
+mappings without needing the BL; `probe_profile.py` validates every
+profile boundary against your stock `BL.tar.md5` before anything is
+signed. Read [A356E.md](A356E.md) first — the resign step is ready, while the
 flash/fuse step is still blocked on this SoC by unported resolver rows
 and a missing write primitive in its LK.
 
