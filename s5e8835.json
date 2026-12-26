@@ -23,8 +23,8 @@
       "avb": "fld",
       "bundle": true,
       "parts": [
-        {"name": "bl1.bin", "start": "0x0", "end": "0x3000", "stage": "st1"},
-        {"name": "tail.bin", "start": "0x3000", "end": null, "stage": null}
+        {"name": "bl1.bin", "start": "0x0", "end": "0x4000", "stage": "st1"},
+        {"name": "tail.bin", "start": "0x4000", "end": null, "stage": null}
       ]
     },
     {
