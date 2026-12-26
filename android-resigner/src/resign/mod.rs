@@ -39,19 +39,20 @@ use templates::Catalog;
 const CONFIG_DIR: &str = "android-resigner/config";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum Soc { S5e8825, S5e9925 }
+pub enum Soc { S5e8825, S5e8835, S5e9925 }
 
 impl Soc {
     pub fn parse(value: &str) -> Result<Self> {
         match value {
             "s5e8825" => Ok(Self::S5e8825),
+            "s5e8835" => Ok(Self::S5e8835),
             "s5e9925" => Ok(Self::S5e9925),
-            _ => bail!("invalid --soc {value}; use s5e8825 or s5e9925"),
+            _ => bail!("invalid --soc {value}; use s5e8825, s5e8835 or s5e9925"),
         }
     }
 
     pub fn as_str(self) -> &'static str {
-        match self { Self::S5e8825 => "s5e8825", Self::S5e9925 => "s5e9925" }
+        match self { Self::S5e8825 => "s5e8825", Self::S5e8835 => "s5e8835", Self::S5e9925 => "s5e9925" }
     }
 }
 

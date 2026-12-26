@@ -3,11 +3,11 @@ set -euo pipefail
 export PYTHONDONTWRITEBYTECODE=1
 
 (( $# == 4 )) && [[ "$1" == --soc ]] || {
-    echo "usage: $0 --soc {s5e8825,s5e9925} BL PIT" >&2
+    echo "usage: $0 --soc {s5e8825,s5e8835,s5e9925} BL PIT" >&2
     exit 2
 }
 soc="$2"
-[[ "${soc}" == s5e8825 || "${soc}" == s5e9925 ]] || {
+[[ "${soc}" == s5e8825 || "${soc}" == s5e8835 || "${soc}" == s5e9925 ]] || {
     echo "invalid SoC: ${soc}" >&2
     exit 2
 }
