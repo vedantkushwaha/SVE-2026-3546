@@ -100,6 +100,8 @@ def main():
     ap = argparse.ArgumentParser(prog="probe_profile.py")
     ap.add_argument("--soc", required=True, choices=SOCS)
     ap.add_argument("--pit", type=Path)
+    ap.add_argument("--keys", type=Path,
+                    help="signing key directory (default: signer/keys)")
     ap.add_argument("bl", type=Path)
     a = ap.parse_args()
 
@@ -204,6 +206,28 @@ def main():
                 report("WARN", "skipped: image set does not match profile")
         except Exception as exc:
             report("FAIL", f"signer.check(): {exc}")
+
+    # -- keystorage AVB key replacement (what resign will do) ---------------
+    print("\n== keystorage AVB key replacement ==")
+    try:
+        keys = cs.Keys.load(a.keys or (ROOT / "signer" / "keys"))
+        key_parts = 0
+        for image in layout.images:
+            for part in image.parts:
+                if not part.avb_keys:
+                    continue
+                key_parts += 1
+                raw = bytearray(images[image.name][part.start:part.end])
+                # Same order as signer._sign_part: firmware key first, then
+                # AVB keys (avoids false duplicate-CRC on multi-key tables).
+                cs.provision_fw_key(raw, cs.pub_blob(keys.ree))
+                cs.replace_avb_keys(raw, keys.avb_pub)
+                report("PASS", f"{image.name}/{part.name}: AVB + firmware "
+                               "keys replaceable")
+        if not key_parts:
+            print("     profile has no AVB-key part")
+    except Exception as exc:
+        report("FAIL", f"keystorage key replacement: {exc}")
 
     # -- LK -----------------------------------------------------------------
     print("\n== LK (resolve.py precondition) ==")
