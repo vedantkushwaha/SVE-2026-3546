@@ -104,9 +104,10 @@ cmd.bat          :: all of the above in order
 `pit_info.py` checks a PIT's magic, signed identity record and partition
 mappings without needing the BL; `probe_profile.py` validates every
 profile boundary against your stock `BL.tar.md5` before anything is
-signed. Read [A356E.md](A356E.md) first — the resign step is ready, while the
-flash/fuse step is still blocked on this SoC by unported resolver rows
-and a missing write primitive in its LK.
+signed. Read [A356E.md](A356E.md) first — the resign step is ready, but
+the SVE loader/flash step is **not portable to this LK generation**:
+ZJ2 has no Odin reply callback the upstream loader expects, and no A35
+KEY2 fuse has ever been completed. Do not run `cmd.bat flash`.
 
 ## Disclaimer
 
