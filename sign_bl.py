@@ -97,6 +97,10 @@ def main() -> None:
     ap.add_argument("--keys", type=Path)
     ap.add_argument("--soc", required=True, choices=SOCS)
     ap.add_argument("--rollback", type=lambda val: int(val, 0))
+    ap.add_argument(
+        "--no-d2", action="store_true",
+        help="leave the LK D2 download-mode gate unpatched; use for a "
+             "downgrade-only BL whose D2 code pattern is not yet ported")
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args()
 
@@ -113,9 +117,13 @@ def main() -> None:
     keys = cs.Keys.load(key_path(a.keys, layout))
     _, ree = cs.stock_keys(stock[layout.key_image], layout.signing_type)
     pit_data = sign_pit(pit.read_bytes(), stock, layout, ree, keys, a.rollback)
-    stock, d2 = patch_lk(stock, layout)
+    if a.no_d2:
+        d2 = None
+    else:
+        stock, d2 = patch_lk(stock, layout)
     images, _ = signer.sign_images(stock, layout, keys, a.rollback)
-    patches.check_lk(layout.lk(images), d2)
+    if not a.no_d2:
+        patches.check_lk(layout.lk(images), d2)
 
     bl_tmp = temp(bl_out)
     pit_tmp = temp(pit_out)
@@ -123,8 +131,9 @@ def main() -> None:
         signer.write_tar(
             images, layout, bl_tmp, bl_out.name.removesuffix(".md5")
         )
-        check_layout, check_images = signer.load_stock(bl_tmp, a.soc)
-        patches.check_lk(check_layout.lk(check_images), d2)
+        if not a.no_d2:
+            check_layout, check_images = signer.load_stock(bl_tmp, a.soc)
+            patches.check_lk(check_layout.lk(check_images), d2)
         pit_tmp.write_bytes(pit_data)
         os.replace(bl_tmp, bl_out)
         os.replace(pit_tmp, pit_out)
@@ -132,7 +141,10 @@ def main() -> None:
         bl_tmp.unlink(missing_ok=True)
         pit_tmp.unlink(missing_ok=True)
 
-    print("D2: absent" if d2 is None else f"D2: LK+{d2:#x}")
+    if a.no_d2:
+        print("D2: skipped (--no-d2): LK left stock, signatures/rollback only")
+    else:
+        print("D2: absent" if d2 is None else f"D2: LK+{d2:#x}")
     print(f"{layout.soc}: {bl_out}")
     print(pit_out)
 

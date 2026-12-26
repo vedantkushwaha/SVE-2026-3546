@@ -93,7 +93,9 @@ whole chain (pit → probe → resign → build → flash/fuse KEY2):
 ```bat
 cmd.bat pit      :: inspect device.pit on its own (no BL needed)
 cmd.bat probe    :: static preflight of s5e8835.json against your BL (safe)
-cmd.bat resign   :: re-sign BL + PIT
+cmd.bat resign [bit] [nod2]  :: re-sign BL + PIT
+                           (bit = device's current anti-rollback bit;
+                            nod2 = downgrade-only, leave the D2 gate stock)
 cmd.bat build    :: resolve offsets + build loader
 cmd.bat flash    :: flash bundle + burn KEY2 (irreversible)
 cmd.bat          :: all of the above in order

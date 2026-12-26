@@ -31,6 +31,7 @@ sys.path.insert(0, str(ROOT / "signer"))
 
 import avb
 import cs
+import patches
 import signer
 from layout import SOCS, get
 
@@ -232,6 +233,19 @@ def main():
         if data.find(b"s5e8835") >= 0:
             report("PASS", f"s5e8835 marker present at "
                           f"{data.find(b's5e8835'):#x}")
+        # D2 download-mode gate: its patch pattern is build-specific, and a
+        # mismatch must not make probe look like a failure - resign can skip
+        # it for a downgrade-only BL (--no-d2 / cmd.bat "resign <bit> nod2").
+        try:
+            found = patches.d2(slice_)
+        except ValueError:
+            report("WARN", "D2 gate present but its patch pattern is not "
+                           "ported to this LK; for a downgrade-only BL use "
+                           "'cmd.bat resign <bit> nod2'")
+        else:
+            report("PASS", "D2 download-mode gate absent"
+                           if found is None else
+                           f"D2 patch pattern recognized at LK+{found[0]:#x}")
 
     # -- vbmeta AVB descriptors ---------------------------------------------
     print("\n== vbmeta AVB descriptors ==")

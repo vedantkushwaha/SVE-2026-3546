@@ -15,8 +15,9 @@ rem  Usage:
 rem    cmd.bat              - full run: probe, resign, build, flash
 rem    cmd.bat pit          - inspect device.pit only (no BL needed)
 rem    cmd.bat probe        - preflight only (safe, no writes)
-rem    cmd.bat resign [bit] - resign BL + PIT (bit = the device's current
-rem                           anti-rollback index, needed to flash an older BL)
+rem    cmd.bat resign [bit] [nod2] - resign BL + PIT (bit = the device's current
+rem                           anti-rollback index, needed to flash an older BL;
+rem                           nod2 skips the D2 gate patch, downgrade-only)
 rem    cmd.bat build        - resolve offsets + build loader
 rem    cmd.bat flash        - flash bundle + fuse KEY2  (IRREVERSIBLE)
 rem
@@ -49,8 +50,9 @@ if /i "%MODE%"=="resign" goto :resign
 if /i "%MODE%"=="build" goto :build
 if /i "%MODE%"=="flash" goto :flash
 if /i "%MODE%"=="all" goto :all
-echo usage: %~nx0 [all ^| pit ^| probe ^| resign [bit] ^| build ^| flash]
-echo        resign [bit]  - pass the device's current bit to allow an older BL
+echo usage: %~nx0 [all ^| pit ^| probe ^| resign [bit] [nod2] ^| build ^| flash]
+echo        resign [bit] [nod2] - current bit allows an older BL;
+echo                              nod2 leaves the D2 gate stock (downgrade-only)
 exit /b 2
 
 :all
@@ -109,7 +111,10 @@ if not exist "%PIT%" (
 set "RBARG="
 if not "%~2"=="" set "RBARG=--rollback %~2"
 if not "%~2"=="" echo [info] raising rollback index to %~2 (older-BL downgrade)
-python sign_bl.py --soc %SOC% --force %RBARG% "%BL%" "%PIT%"
+set "NOD2="
+if /i "%~3"=="nod2" set "NOD2=--no-d2"
+if defined NOD2 echo [warn] D2 download-mode gate left unpatched (downgrade-only)
+python sign_bl.py --soc %SOC% --force %RBARG% %NOD2% "%BL%" "%PIT%"
 if errorlevel 1 (
     echo [FAIL] resign failed - re-run "cmd.bat probe" and check its output
     exit /b 1
